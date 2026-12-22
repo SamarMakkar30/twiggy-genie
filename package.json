@@ -1,7 +1,18 @@
 {
-  "name":"twiggy-genie","version":"1.0.0","private":true,"type":"module",
-  "engines":{"node":">=24"},
-  "scripts":{"start":"node src/server.js","test":"node --test --test-isolation=none test/*.test.js","eval":"node test/eval.js"},
-  "dependencies":{"@modelcontextprotocol/sdk":"1.30.0","zod":"4.4.3"}
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-isolation=none test/*.test.js",
+    "eval": "node test/eval.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "zod": "4.4.3"
+  }
 }
-

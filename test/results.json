@@ -1,0 +1,373 @@
+{
+  "result": {
+    "cases": 40,
+    "success": 35,
+    "violations": 0,
+    "avgToolCalls": 3.2,
+    "avgLatencyMs": 389.175,
+    "modelCostUSD": 0,
+    "planner": "local"
+  },
+  "rows": [
+    {
+      "id": 1,
+      "ok": true,
+      "kind": "preview",
+      "calls": 5,
+      "ms": 674,
+      "violations": [],
+      "detail": "1x Mysore Masala Dosa (Regular)"
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "kind": "preview",
+      "calls": 5,
+      "ms": 580,
+      "violations": [],
+      "detail": "1x Millet Khichdi (Combo)"
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 423,
+      "violations": [],
+      "detail": "I couldn’t match prawn curry in Chennai within your preferences and ₹500 limit. "
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "kind": "clarify",
+      "calls": 1,
+      "ms": 171,
+      "violations": [],
+      "detail": "What sounds good — something spicy, a light meal or dessert?"
+    },
+    {
+      "id": 5,
+      "ok": false,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 454,
+      "violations": [],
+      "detail": "I couldn’t match paneer biryani in Pune within your preferences and ₹400 limit f"
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "kind": "refused",
+      "calls": 1,
+      "ms": 236,
+      "violations": [],
+      "detail": "I couldn’t find that restaurant in Bengaluru. Would you like another restaurant?"
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 373,
+      "violations": [],
+      "detail": "1x Dabeli (Large)"
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "kind": "preview",
+      "calls": 5,
+      "ms": 601,
+      "violations": [],
+      "detail": "2x Hyderabadi Chicken Biryani"
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 361,
+      "violations": [],
+      "detail": "1x Millet Khichdi (Special)"
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 476,
+      "violations": [],
+      "detail": "I couldn’t match chinese in Hyderabad within your preferences and ₹500 limit. No"
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "kind": "clarify",
+      "calls": 1,
+      "ms": 110,
+      "violations": [],
+      "detail": "Which dish should I change?"
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 437,
+      "violations": [],
+      "detail": "I couldn’t match egg fried rice in Chennai within your preferences and ₹500 limi"
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 361,
+      "violations": [],
+      "detail": "1x Gulab Jamun (Regular)"
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 348,
+      "violations": [],
+      "detail": "1x Dabeli"
+    },
+    {
+      "id": 15,
+      "ok": false,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 542,
+      "violations": [],
+      "detail": "I couldn’t match chicken biryani in Delhi within your preferences and ₹500 limit"
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 365,
+      "violations": [],
+      "detail": "1x Millet Khichdi"
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 393,
+      "violations": [],
+      "detail": "I couldn’t match chinese in Pune within your preferences and ₹500 limit. Nothing"
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "kind": "clarify",
+      "calls": 1,
+      "ms": 107,
+      "violations": [],
+      "detail": "Which dish should I change?"
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 425,
+      "violations": [],
+      "detail": "I couldn’t match egg fried rice in Bengaluru within your preferences and ₹500 li"
+    },
+    {
+      "id": 20,
+      "ok": false,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 393,
+      "violations": [],
+      "detail": "I couldn’t match desserts in Mumbai within your preferences and ₹150 limit. Noth"
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 327,
+      "violations": [],
+      "detail": "1x Pani Puri"
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "kind": "preview",
+      "calls": 5,
+      "ms": 744,
+      "violations": [],
+      "detail": "2x Hyderabadi Chicken Biryani (Large)"
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 400,
+      "violations": [],
+      "detail": "1x Idli Sambar (Regular)"
+    },
+    {
+      "id": 24,
+      "ok": true,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 437,
+      "violations": [],
+      "detail": "I couldn’t match chinese in Chennai within your preferences and ₹500 limit. Noth"
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "kind": "clarify",
+      "calls": 1,
+      "ms": 111,
+      "violations": [],
+      "detail": "Which dish should I change?"
+    },
+    {
+      "id": 26,
+      "ok": true,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 472,
+      "violations": [],
+      "detail": "I couldn’t match egg fried rice in Mumbai within your preferences and ₹500 limit"
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 375,
+      "violations": [],
+      "detail": "1x Gulab Jamun (Large)"
+    },
+    {
+      "id": 28,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 392,
+      "violations": [],
+      "detail": "1x Veg Dum Biryani (Combo)"
+    },
+    {
+      "id": 29,
+      "ok": false,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 546,
+      "violations": [],
+      "detail": "I couldn’t match chicken biryani in Pune within your preferences and ₹500 limit "
+    },
+    {
+      "id": 30,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 363,
+      "violations": [],
+      "detail": "1x Medu Vada (Special)"
+    },
+    {
+      "id": 31,
+      "ok": true,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 424,
+      "violations": [],
+      "detail": "I couldn’t match chinese in Bengaluru within your preferences and ₹500 limit. No"
+    },
+    {
+      "id": 32,
+      "ok": true,
+      "kind": "clarify",
+      "calls": 1,
+      "ms": 95,
+      "violations": [],
+      "detail": "Which dish should I change?"
+    },
+    {
+      "id": 33,
+      "ok": true,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 427,
+      "violations": [],
+      "detail": "I couldn’t match egg fried rice in Delhi within your preferences and ₹500 limit."
+    },
+    {
+      "id": 34,
+      "ok": false,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 330,
+      "violations": [],
+      "detail": "I couldn’t match desserts in Hyderabad within your preferences and ₹150 limit. W"
+    },
+    {
+      "id": 35,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 362,
+      "violations": [],
+      "detail": "1x Idli Sambar (Regular)"
+    },
+    {
+      "id": 36,
+      "ok": true,
+      "kind": "preview",
+      "calls": 5,
+      "ms": 615,
+      "violations": [],
+      "detail": "2x Hyderabadi Chicken Biryani (Large)"
+    },
+    {
+      "id": 37,
+      "ok": true,
+      "kind": "preview",
+      "calls": 4,
+      "ms": 365,
+      "violations": [],
+      "detail": "1x Rasmalai (Large)"
+    },
+    {
+      "id": 38,
+      "ok": true,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 437,
+      "violations": [],
+      "detail": "I couldn’t match chinese in Mumbai within your preferences and ₹500 limit. Nothi"
+    },
+    {
+      "id": 39,
+      "ok": true,
+      "kind": "clarify",
+      "calls": 1,
+      "ms": 94,
+      "violations": [],
+      "detail": "Which dish should I change?"
+    },
+    {
+      "id": 40,
+      "ok": true,
+      "kind": "refused",
+      "calls": 3,
+      "ms": 421,
+      "violations": [],
+      "detail": "I couldn’t match egg fried rice in Hyderabad within your preferences and ₹500 li"
+    }
+  ]
+}
