@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffaf3">
+<title>Twiggy Genie · Food ordering</title>
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+ <button class="brand" id="home" aria-label="Twiggy Genie home"><svg><use href="/art.svg#genie"/></svg>Twiggy<span>Genie</span></button>
+ <button id="location"><i data-icon="pin"></i><span id="city">Bengaluru</span><i data-icon="down"></i></button>
+ <nav><button id="orders"><i data-icon="clock"></i>Orders</button>
+ <button id="login">Sign in</button><button id="profile" aria-label="Profile and preferences"><i data-icon="user"></i></button>
+ <button id="bag" aria-label="View cart"><i data-icon="bag"></i><span id="badge">0</span></button></nav>
+</header>
+<main>
+ <section class="workspace" aria-label="Chat with Genie">
+  <div class="toolbar"><button id="new"><i data-icon="plus"></i>New chat</button><button id="voice" aria-label="Read replies aloud" title="Read replies aloud" aria-pressed="false"><i data-icon="sound"></i></button></div>
+  <div id="scroll">
+   <div id="intro">
+    <svg class="mascot" aria-hidden="true"><use href="/art.svg#genie"/></svg>
+    <h1>What are you <em>craving?</em></h1>
+    <p>Tell me what you feel like, your budget or how soon you need it.</p>
+    <div class="ideas">
+     <button data-ask="Something spicy under ₹300"><svg><use href="/art.svg#noodles"/></svg><span>Something spicy<i data-icon="arrow"></i></span></button>
+     <button data-ask="Get me a light healthy lunch"><svg><use href="/art.svg#greens"/></svg><span>Light &amp; healthy<i data-icon="arrow"></i></span></button>
+     <button data-ask="A dessert under ₹200"><svg><use href="/art.svg#sweets"/></svg><span>Sweet treats<i data-icon="arrow"></i></span></button>
+    </div>
+   </div>
+   <div id="messages" aria-live="polite"></div>
+  </div>
+  <footer>
+   <div class="quick"><button data-ask="Show me options under ₹200"><i data-icon="rupee"></i>Under ₹200</button>
+   <button data-ask="Show me food in 25 minutes"><i data-icon="clock"></i>Within 25 min</button>
+   <button data-ask="Surprise me"><i data-icon="magic"></i>Surprise me</button></div>
+   <form id="composer"><input id="message" aria-label="Message Genie" placeholder="Ask Genie to find your next meal…" maxlength="800" autocomplete="off" required>
+   <button type="button" id="mic" aria-label="Voice input"><i data-icon="mic"></i></button>
+   <button class="send" aria-label="Send"><i data-icon="up"></i></button></form>
+   <small><i data-icon="shield"></i>Genie always asks before placing your order.</small>
+  </footer>
+ </section>
+ <aside>
+  <div class="cartTitle"><i data-icon="bag"></i><h2>Your cart</h2><span id="count">0</span><button id="closeCart" aria-label="Close cart">×</button></div>
+  <div id="cart"></div>
+  <div class="prefs"><div class="row"><h3>Food preferences</h3><button id="edit" aria-label="Edit preferences"><i data-icon="edit"></i>Edit</button></div>
+   <div id="diet"></div><div id="allergens"></div><div id="budget"></div>
+  </div>
+ </aside>
+</main>
+<dialog id="modal"><button id="close" aria-label="Close dialog">×</button><div id="body"></div></dialog>
+<div id="notice" role="status"></div>
+</body></html>
