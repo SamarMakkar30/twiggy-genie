@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v6
@@ -16,14 +16,30 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: node test/eval.js
-      - name: Install test browser
+      - name: Set up Playwright for the runner’s Chrome
         run: |
           npm install --no-save --ignore-scripts --no-audit playwright@1.56.1
-          npx playwright install chromium --only-shell
+          google-chrome --version
       - run: npm run browser
-      - uses: actions/upload-artifact@v4
+        env:
+          BROWSER_CHANNEL: chrome
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: browser-checks
           path: screenshots/
           retention-days: 7
+      - name: Check the published simulator with an independent SDK client
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'SamarMakkar30/twiggy-genie'
+        timeout-minutes: 4
+        run: |
+          base=https://twiggy-genie-gjn3.onrender.com
+          for attempt in {1..24}; do
+            if curl -fsS --max-time 10 "$base/health" | grep -q "${GITHUB_SHA:0:12}"; then
+              node test/remote.js "$base"
+              exit $?
+            fi
+            sleep 5
+          done
+          echo "This revision has not reached Render yet."
+          exit 1

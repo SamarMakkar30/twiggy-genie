@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
-const browser = await chromium.launch()
+const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL})
 const page = await browser.newPage({ viewport: { width: 1366, height: 768 } })
 page.setDefaultTimeout(7000)
 const errors = []

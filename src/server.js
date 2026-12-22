@@ -92,7 +92,7 @@ async function handle(req, res) {
       res.setHeader('Content-Type', mime[file.split('.').at(-1)] + '; charset=utf-8')
       return res.end(readFileSync(new URL('../public/' + file, import.meta.url)))
     }
-    if (path === '/health') return json({ ok: true })
+    if (path === '/health') return json({ ok: true, version: process.env.RENDER_GIT_COMMIT?.slice(0, 12) })
     if (req.headers.origin) {
       const origin = req.headers.origin
       check(

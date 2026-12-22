@@ -42,3 +42,58 @@ test('dish-only search never returns unrelated matches based on restaurant names
     assert.equal(d.veg_type, 'veg')
   }
 })
+
+test('outdated browser review cannot authorize an edited cart in the same session', async () => {
+  const token = await fresh({budget:3000})
+  const first = await say(token, 'add D0001')
+  const next = await say(token, 'make it two')
+  assert.ok(first.review && next.review && first.review !== next.review)
+  const stale = await request('chat', token, {message: 'yes', review: first.review})
+  assert.equal(stale.kind, 'clarify')
+  assert.deepEqual(await request('orders',token), [])
+  const valid = await say(token,'review my cart')
+  assert.equal((await request('chat',token,{message:'yes',review:valid.review})).kind,'placed')
+})
+
+test('another login cannot confirm a preview issued to the same user in a different session', async () => {
+  const { session } = await import('../src/store.js')
+  const t = await fresh()
+  const other = session(identify(t)).token
+  const preview = await say(t, 'add D0001')
+  const answer = await request('chat', other, {message:'yes',review:preview.review})
+  assert.equal(answer.kind, 'clarify')
+  assert.deepEqual(await request('orders',t), [])
+})
+
+test('quantity clarification carries the number to the requested dish', async () => {
+  const t = await fresh({budget:1000})
+  assert.equal((await say(t,'make it two')).kind,'clarify')
+  assert.equal((await say(t,'Mysore Masala Dosa from R001')).total,686)
+})
+
+test('invalid quantities and unsupported allergy requests do not add items', async () => {
+  const t = await fresh({budget:5000})
+  for (const message of ['add 0 D0001','add -1 D0001','add 1.5 D0001','add 100 D0001','order dosa, allergic to kiwi', 'dosa under 0']) {
+    const reply = await say(t, message)
+    assert.ok(['clarify','refused'].includes(reply.kind), message)
+    assert.equal((await request('cart',t)).total,0)
+  }
+})
+
+test('nonveg dish type, minimum rating and multiple allergy exclusions survive the planner', async () => {
+  const t = await fresh({diet:'nonveg',budget:2000})
+  const result = await say(t,'Show non-veg food rated above 4, no peanuts, dairy or soy')
+  assert.ok(result.options?.length)
+  for (const d of result.options) {
+    assert.equal(d.veg_type,'nonveg')
+    assert.ok(venues.get(d.restaurant_id).rating >= 4)
+    assert.ok(!d.allergens.some(a => ['peanut','dairy','soy'].includes(a)))
+  }
+})
+
+test('a tighter total in a follow-up blocks the edit and keeps the original cart', async () => {
+  const t = await fresh({budget:3000})
+  await say(t,'add D0001')
+  assert.equal((await say(t,'make it two under 500')).kind, 'refused')
+  assert.equal((await request('cart', t)).total,343)
+})
