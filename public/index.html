@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fffaf3" />
     <title>Twiggy Genie · Food ordering</title>
+    <link rel="preload" href="/jakarta.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/style.css" />
     <script src="/app.js" defer></script>
   </head>
@@ -17,7 +18,7 @@
         <i data-icon="pin"></i><span id="city">Bengaluru</span><i data-icon="down"></i>
       </button>
       <nav>
-        <button id="orders"><i data-icon="clock"></i>Orders</button> <button id="login">Sign in</button
+        <button aria-label="Orders" id="orders"><i data-icon="clock"></i>Orders</button> <button id="login">Sign in</button
         ><button id="profile" aria-label="Profile and preferences"><i data-icon="user"></i></button>
         <button id="bag" aria-label="View cart"><i data-icon="bag"></i><span id="badge">0</span></button>
       </nav>
@@ -25,8 +26,9 @@
     <main>
       <section class="workspace" aria-label="Chat with Genie">
         <div class="toolbar">
-          <button id="new"><i data-icon="plus"></i>New chat</button
-          ><button
+          <button id="new"><i data-icon="plus"></i>New chat</button>
+          <button id="browse">Browse menus</button>
+          <button
             id="voice"
             aria-label="Read replies aloud"
             title="Read replies aloud"
@@ -39,7 +41,7 @@
           <div id="intro">
             <svg class="mascot" aria-hidden="true"><use href="/art.svg#genie" /></svg>
             <h1>What are you <em>craving?</em></h1>
-            <p>Tell me what you feel like, your budget or how soon you need it.</p>
+            <p id="greeting">Tell me your budget or how soon you’d like to eat.</p>
             <div class="ideas">
               <button data-ask="Something spicy under ₹300">
                 <svg><use href="/art.svg#noodles" /></svg
@@ -66,18 +68,18 @@
             <input
               id="message"
               aria-label="Message Genie"
-              placeholder="Ask Genie to find your next meal…"
+              placeholder="Try “spicy dosa under ₹300”"
               maxlength="800"
               autocomplete="off"
               required
             />
             <button type="button" id="mic" aria-label="Voice input"><i data-icon="mic"></i></button>
-            <button class="send" aria-label="Send"><i data-icon="up"></i></button>
+            <button disabled class="send" aria-label="Send"><i data-icon="up"></i></button>
           </form>
-          <small><i data-icon="shield"></i>Genie always asks before placing your order.</small>
+          <small><i data-icon="shield"></i>Demo orders only. You’ll always get the final say.</small>
         </footer>
       </section>
-      <aside>
+      <aside aria-label="Your cart and food preferences">
         <div class="cartTitle">
           <i data-icon="bag"></i>
           <h2>Your cart</h2>

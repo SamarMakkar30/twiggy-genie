@@ -14,6 +14,8 @@ const assets = {
   '/style.css': 'style.css',
   '/art.svg': 'art.svg',
   '/rupee.ttf': 'rupee.ttf',
+  '/jakarta.woff2': '../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2',
+  '/fraunces.woff2': '../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2',
 }
 const mime = {
   js: 'text/javascript',
@@ -21,6 +23,7 @@ const mime = {
   css: 'text/css',
   svg: 'image/svg+xml',
   ttf: 'font/ttf',
+  woff2: 'font/woff2',
 }
 const buckets = new Map()
 function rate(req, path) {
@@ -169,7 +172,7 @@ async function handle(req, res) {
       const send = stream(res)
       try {
         const base = 'http://127.0.0.1:' + req.socket.localPort
-        const result = await chat(base, uid, token, message, send)
+        const result = await chat(base, uid, token, message, send, body.review)
         for (const piece of result.text.match(/[\s\S]{1,12}/g)) {
           send('delta', piece)
           if (process.env.FAST_STREAM !== '1') await wait(18)

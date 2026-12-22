@@ -1,4 +1,17 @@
 @font-face {
+  font-family: Jakarta;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/jakarta.woff2') format('woff2');
+}
+@font-face {
+  font-family: Fraunces;
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fraunces.woff2') format('woff2');
+}
+@font-face {
   font-family: TwiggyRupee;
   src: url('/rupee.ttf') format('truetype');
   unicode-range: U+20B9;
@@ -9,9 +22,9 @@
 }
 :root {
   --ink: #28221e;
-  --soft: #756c64;
+  --soft: #695f56;
   --line: #ece6dc;
-  --accent: #ee521e;
+  --accent: #ca4014;
   --paper: #fffcf7;
   --cream: #fff4e9;
 }
@@ -19,7 +32,7 @@ body {
   margin: 0;
   color: var(--ink);
   font:
-    15px/1.5 TwiggyRupee,
+    15px/1.55 TwiggyRupee, Jakarta,
     'Segoe UI',
     Arial,
     sans-serif;
@@ -58,7 +71,7 @@ button:active {
 }
 button:disabled {
   opacity: 0.5;
-  cursor: wait;
+  cursor: default;
 }
 i {
   display: inline-flex;
@@ -167,21 +180,25 @@ main {
   justify-content: space-between;
 }
 .toolbar {
+  gap: 9px;
+  justify-content: flex-start;
   padding: 20px 28px 0;
   color: #665f58;
   font-size: 14px;
 }
 #new,
+#browse,
 .quick button,
 #voice {
   border: 1px solid #eae3d9;
   border-radius: 30px;
   background: white;
 }
-#new {
+#new, #browse {
   padding: 8px 15px;
 }
 #new:hover,
+#browse:hover,
 .quick button:hover,
 #voice:hover,
 #voice[aria-pressed='true'] {
@@ -189,6 +206,7 @@ main {
   color: #bd431b;
 }
 #voice {
+  margin-left: auto;
   height: 38px;
   width: 38px;
 }
@@ -234,14 +252,14 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(34px, 3.8vw, 60px);
+  font-size: clamp(34px, 3.65vw, 58px);
   letter-spacing: -0.055em;
   font-weight: 700;
   line-height: 1.15;
   margin: 14px auto;
 }
 em {
-  font-family: Georgia, serif;
+  font-family: Fraunces, Georgia, serif;
   font-size: 1.09em;
   letter-spacing: -0.045em;
   font-weight: 500;
@@ -340,7 +358,7 @@ footer i svg,
   font-size: 16px;
 }
 #composer input::placeholder {
-  color: #91887f;
+  color: #796e65;
 }
 #mic {
   color: #70665e;
@@ -366,7 +384,7 @@ footer i svg,
 }
 footer small {
   justify-content: center;
-  color: #796f66;
+  color: #695e54;
   margin-top: 13px;
   gap: 6px;
   font-size: 12px;
@@ -465,7 +483,7 @@ h3 {
 }
 .step button {
   color: #c54516;
-  width: 30px;
+  width: 38px;
   padding: 4px;
   font-size: 18px;
 }
@@ -510,7 +528,7 @@ h3 {
   height: 32px;
 }
 .trace {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--soft);
   cursor: pointer;
   margin: 5px 0 10px;
@@ -774,7 +792,7 @@ dialog .primary {
     gap: 2px;
   }
   #composer input {
-    font-size: 14px;
+    font-size: 16px;
   }
   footer small {
     font-size: 11px;
@@ -815,6 +833,79 @@ dialog .primary {
   #location i:last-child {
     display: none;
   }
+}
+.menu {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+}
+.menu button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-align: left;
+  gap: 4px 12px;
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.menu button span:first-of-type {
+  grid-column: 1;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.menu button span:last-child {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  color: #216239;
+}
+.receipt {
+  background: white;
+  padding: 18px 20px;
+  max-width: 480px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px #89531808;
+}
+.receipt .row {
+  gap: 16px;
+  margin-bottom: 6px;
+}
+.receipt strong {
+  white-space: nowrap;
+}
+.receipt .row:first-child {
+  font-weight: 700;
+}
+.receipt .row:last-of-type {
+  border-top: 1px dashed #d6c7b4;
+  margin-top: 12px;
+  padding-top: 10px;
+  font-size: 17px;
+}
+.receipt p {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+summary { cursor: pointer }
+dialog input, dialog select { font-size: 16px }
+#notice { max-width: 90vw; width: max-content; pointer-events: none }
+@media (max-width: 700px) {
+  dialog { padding: 22px }
+  #new, #browse { padding: 8px 11px }
+  .toolbar { gap: 6px }
+  .receipt { padding: 14px }
+  .quick { justify-content: space-between }
+}
+@media (max-width: 389px) {
+  header { padding: 0 6px }
+  .brand svg, #location i { display: none }
+  .quick button { padding: 7px 4px; font-size: 11px }
+  .ideas span { font-size: 12px }
+  .ideas svg { height: 55px }
+  #intro, #messages, footer { width: 94% }
+  .toolbar { padding: 10px 10px 0 }
+  #profile { width: 27px }
 }
 @media (prefers-reduced-motion: reduce) {
   * {

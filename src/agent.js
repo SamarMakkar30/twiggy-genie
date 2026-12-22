@@ -1,5 +1,5 @@
 import { connect } from './tools.js'
-import { get, run, user, known, aliases, normalize, Problem, check } from './store.js'
+import { get, run, user, known, aliases, exclusions, Problem, check, digest, nonce } from './store.js'
 import { history, items, venues } from './commerce.js'
 
 const words = { one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, four: 4, five: 5, six: 6, ten: 10 }
@@ -34,14 +34,19 @@ export function reset(uid) {
 function parse(text) {
   const t = text
     .toLowerCase()
-    .replace(/biryanis/g, 'biryani')
+    .replace(/\b(biryani|dosa|idli|paratha|roll|salad|brownie|thali)s\b/g, '$1')
+    .replace(/\b(?:not spicy|non[- ]spicy|zero spice|no spice|no chilli|no chili)\b/g, 'unspiced')
+    .replace(/\b(?:mujhe|mere liye)\b/g, 'get me')
+    .replace(/\b(?:teekhi|teekha|tikhi|teekhe|masaledar)\b/g, 'spicy')
     .replace(/(\d),(\d{3})/g, '$1$2')
     .replace(/\b(tez|teekha|tikha|teekhi|chatpata)\b/g, 'spicy')
     .replace(/\b(meetha|sweet treats?|sweets?)\b/g, 'dessert')
-    .replace(/non[- ]veg(etarian)?/g, 'nonveg')
+    .replace(/\bnon[- ]?veg(etarian)?\b/g, 'nonveg')
+    .replace(/\b(?:no|without|avoid) nonveg\b/g, 'vegetarian')
     .replace(/tree nuts?/g, 'tree_nut')
     .replace(/(\d+)\s*(?:rs|rupees)?\s*(?:ke andar|se kam)/g, 'under $1')
     .replace(/\b(?:bina|free from|allergy to|allergic to)\s+/g, 'without ')
+    .replace(/\b(i am |i'm |i’m )?(?:allergic to|have an? allergy to)\b/g, 'without')
     .replace(/\b(?:chilli|chili) chicken\b/g, 'chilli chicken')
   const cap =
     t.match(
@@ -74,7 +79,13 @@ function parse(text) {
           's?[- ](?:free|allergy|nahi)',
       ).test(t)
     )
-      avoid.push(...(a === 'nuts' ? ['peanut', 'tree_nut'] : [normalize(a)]))
+      avoid.push(...exclusions([a]))
+  }
+  // Extract additional labels in lists such as “no dairy, peanuts or soy”.
+  for (const list of t.matchAll(/\b(?:no|avoid|without|exclude)\s+([a-z_]+(?:\s*(?:,|and\b|or\b|&)\s*[a-z_]+)*)/g)) {
+    for (const label of list[1].split(/\s*(?:,|and\b|or\b|&)\s*/)) {
+      if (known.includes(label) || Object.hasOwn(aliases, label)) avoid.push(...exclusions([label]))
+    }
   }
   const food = t.replace(
     /(?:no |without |avoid |allergic to |exclude |bina )(?:egg|prawn|peanut|chicken)s?\b|eggs?[- ]free/g,
@@ -82,7 +93,8 @@ function parse(text) {
   )
   const q = names.find((x) => food.includes(x)) || food.match(new RegExp('\\b(' + single + ')\\b'))?.[1]
   const cuisine = /dessert/.test(t) ? 'desserts' : cuisines.find((x) => x !== 'biryani' && t.includes(x))
-  const mild = /less spicy|not spicy|mild|kam mirch/.test(t)
+  const mild = /less spicy|unspiced|mild|kam mirch/.test(t)
+  const rating = t.match(/\b(?:rated?|rating|stars?)\s*(?:above|over|at least|of)?\s*([0-5](?:\.\d+)?)|([0-5](?:\.\d+)?)\+?\s*stars?\b/)
   const id = t.match(/\bd\d{4}\b/)?.[0].toUpperCase()
   const rest =
     t.match(/\br\d{3}\b/)?.[0].toUpperCase() ||
@@ -95,9 +107,11 @@ function parse(text) {
     id,
     avoid,
     diet,
-    cap: Number(cap) || undefined,
-    eta: Number(eta) || undefined,
-    qty: Number(qty) || words[qty],
+    cap: cap == null ? undefined : Number(cap),
+    eta: eta == null ? undefined : Number(eta),
+    qty: qty == null ? undefined : words[qty] ?? Number(qty),
+    rating: rating ? Number(rating[1] ?? rating[2]) : undefined,
+    meat: /\bnonveg\b/.test(t),
     mild,
     hot: !mild && /\bspicy|hot food|mirchi/.test(t),
     light: /\blight\b/.test(t),
@@ -143,7 +157,7 @@ async function interpret(text) {
     /* Ask a question if no reliable interpretation is available. */
   }
 }
-export async function chat(base, uid, token, message, send) {
+export async function chat(base, uid, token, message, send, review) {
   check(!busy.has(uid), 'Wait for the current reply.', 409)
   busy.add(uid)
   let client
@@ -170,6 +184,8 @@ export async function chat(base, uid, token, message, send) {
   async function preview(c) {
     const v = await call('preview_order', { revision: c.revision })
     state.pending = v.confirmation_id
+    state.session = digest(token)
+    state.review = nonce()
     const lines = v.items.map((x) => x.quantity + ' × ' + x.name + ' · ' + price(x.subtotal)).join('\n')
     return reply(
       'preview',
@@ -184,7 +200,7 @@ export async function chat(base, uid, token, message, send) {
         v.address +
         (v.requires_double_confirmation ? '\nAbove ₹2,000. I’ll ask twice.' : '') +
         '\nPlace this order? Reply yes to confirm.',
-      { total: v.total },
+      { total: v.total, review: state.review, cart: c },
     )
   }
   async function turn() {
@@ -196,22 +212,29 @@ export async function chat(base, uid, token, message, send) {
       /^(?:add |order |take |the |i want |i’ll take |i'll take )*(first|second|third|fourth|[1-4])(?: one| option)?[.! ]*$/,
     )?.[1]
     const pending = state.pending
+    const current = state.session === digest(token) && (review === undefined || review === state.review)
     delete state.pending
+    delete state.review
+    delete state.session
     if (ordinal && suggestion) {
+      a.qty = suggestion.qty
       const index = ['first', 'second', 'third', 'fourth'].indexOf(ordinal)
       a.id = suggestion.ids[index < 0 ? Number(ordinal) - 1 : index]
       if (!a.id) return reply('clarify', 'Which of the listed dishes would you like?')
     }
     if (yes.test(t) && suggestion?.alternative) a.id = suggestion.ids[0]
     else if (yes.test(t)) {
-      if (!pending)
-        return reply('clarify', 'There’s no active preview. Would you like to review your cart?')
+      if (!pending || !current)
+        return reply('clarify', 'Please select Review order to see a fresh preview before confirming.')
       const o = await call('place_order', { confirmation_id: pending })
       if (o.status === 'CONFIRM_AGAIN') {
         state.pending = o.confirmation_id
+        state.review = nonce()
+        state.session = digest(token)
         return reply(
           'again',
           'Your total is ' + price(o.total) + ', above ₹2,000. Reply yes again to place it?',
+          { review: state.review, total: o.total },
         )
       }
       state.limits = {}
@@ -247,7 +270,8 @@ export async function chat(base, uid, token, message, send) {
     )
       return lines.length ? preview(c) : reply('clarify', 'Your cart is empty. What would you like to eat?')
     if (/\b(usual|reorder|same as last time)\b/.test(t)) {
-      const last = history(uid).find((o) => o.status !== 'CANCELLED')
+      const selected = message.match(/TG-[\w-]{12}/)?.[0]
+      const last = history(uid).find((o) => o.status !== 'CANCELLED' && (!selected || o.order_id === selected))
       if (!last) return reply('clarify', 'No past orders yet. What dish should we start with?')
       if (last.items.length !== 1 || lines.length)
         return reply('clarify', 'Please choose one dish from your previous order. Which one should I add?')
@@ -266,30 +290,53 @@ export async function chat(base, uid, token, message, send) {
       )
     )
       return reply('refused', 'That dish isn’t listed. Would you like to see available meals instead?')
-    const edit =
-      /make (it|that)|change (it|quantity)|^quantity|^remove |^delete |swap|replace|less spicy|^double it/.test(
-        t,
-      )
+    if (a.eta === 0 || a.cap === 0 || a.qty === 0 || /\b(?:add|order|make it)\s+-\d/.test(t))
+      return reply('clarify', 'Please use a positive quantity, budget and delivery time. What should I use?')
+    if (/\b(?:vegan|kosher|halal|sesame|mustard|lactose|celery|kiwi|coconut|hazelnut)\b/.test(t) ||
+        (/\ballerg/i.test(message) && !a.avoid.length))
+      return reply('refused', 'I can’t check that restriction against the menu labels. Nothing added.')
+    if (/\b(?:add|order|get me)\s+\d+\.\d/.test(t))
+      return reply('clarify', 'How many whole portions would you like?')
+    const edit = /make (it|that)|change (it|quantity)|^quantity|^remove |^delete |swap|replace|^double it/.test(t) ||
+      (lines.length && /less spicy/.test(t))
     const old =
       lines.find((x) => x.id === a.id) ||
       lines.find((x) => a.q && x.name.toLowerCase().includes(a.q)) ||
       (lines.length === 1 ? lines[0] : lines.find((x) => x.id === state.last))
-    if (edit && !old) return reply('clarify', 'Which dish should I change?')
-    const swap = /swap|replace|less spicy/.test(t)
+    if (edit && a.id && old?.id !== a.id) return reply('clarify', 'Which item in your cart should I change?')
+    if (edit && !old) {
+      state.requestedQty = a.qty
+      return reply('clarify', 'Which dish should I change?')
+    }
+    if (!edit && state.requestedQty && !lines.length && (a.q || a.id)) a.qty ??= state.requestedQty
+    delete state.requestedQty
+    const swap = edit && /swap|replace|less spicy/.test(t)
+    if (edit && !swap && (a.q || a.id) && !lines.some(x => x.id === a.id || (a.q && x.name.toLowerCase().includes(a.q))))
+      return reply('clarify', 'Which item in your cart should I change?')
     if (edit && !swap) {
       const qty = /remove|delete/.test(t) ? 0 : /double/.test(t) ? old.quantity * 2 : a.qty
       if (qty == null) return reply('clarify', 'How many portions would you like?')
+      if (qty > 99) return reply('refused', 'The limit is 99 portions per dish.')
+      const prior = state.limits || {}
+      const limits = {
+        max_total: Math.min(a.cap ?? p.budget, prior.max_total ?? p.budget),
+        max_eta_minutes: a.eta ? Math.min(a.eta, prior.max_eta_minutes ?? a.eta) : prior.max_eta_minutes,
+        diet: ['jain', 'veg', 'eggetarian'].find(d => d === prior.diet || d === a.diet),
+        exclude_allergens: [...new Set([...(prior.exclude_allergens || []), ...a.avoid])],
+      }
       const updated = await call('add_to_cart', {
-        ...state.limits,
+        ...(qty ? limits : {}),
         dish_id: old.id,
         quantity: qty,
         mode: 'set',
         revision: c.revision,
       })
+      state.limits = updated.items.length ? limits : {}
+      state.last = qty ? old.id : null
       return updated.items.length ? preview(updated) : reply('cleared', 'Removed. Your cart is now empty.')
     }
     if (a.qty > 99) return reply('refused', 'The limit is 99 portions per dish.')
-    const qty = swap ? old.quantity : a.qty || (suggestion?.ids.includes(a.id) ? suggestion.qty : 1)
+    const qty = swap ? old.quantity : a.qty ?? (suggestion?.ids.includes(a.id) ? suggestion.qty : 1)
     const existing = suggestion?.ids.includes(a.id)
       ? suggestion.limits
       : lines.length
@@ -308,22 +355,17 @@ export async function chat(base, uid, token, message, send) {
           : a.eta || existing.max_eta_minutes,
     }
     if (limit <= 0) return reply('refused', 'That would exceed your ' + price(cap) + ' limit.')
-    if (/from .+\d+/.test(t) && !a.rest && !a.id)
+    if (/from .+\d+/.test(t) && !a.rest && !a.id && !/free from/.test(t))
       return reply(
         'refused',
         'I couldn’t find that restaurant in ' + p.city + '. Would you like another restaurant?',
-      )
-    if (/\b(vegan|kosher|halal|sesame|mustard|lactose|celery)\b/.test(t))
-      return reply(
-        'refused',
-        'The menu cannot verify that dietary requirement, so I haven’t added anything.',
       )
     if (swap) {
       const target = t.split(/ for | with | to /).at(-1)
       a.q = target !== t ? parse(target).q : undefined
       a.id = undefined
       if (!a.q && !a.mild) return reply('clarify', 'What would you like instead of ' + old.name + '?')
-      if (a.mild && old.spice_level === 1)
+      if (a.mild && old.spice_level === 0)
         return reply('refused', 'This is already at the lowest spice level.')
     }
     let browse =
@@ -336,6 +378,8 @@ export async function chat(base, uid, token, message, send) {
       !a.hot &&
       !a.mild &&
       !a.light &&
+      !a.meat &&
+      !a.rating &&
       !a.diet &&
       !a.cap &&
       !a.eta &&
@@ -348,20 +392,25 @@ export async function chat(base, uid, token, message, send) {
     const f = {
       ...common,
       max_price: limit,
-      query: a.q,
+      dish_query: a.q,
+      veg_type: a.meat ? 'nonveg' : undefined,
+      min_rating: a.rating,
       cuisine: a.cuisine,
       dish_id: a.id,
       restaurant_id: a.rest || (!swap || lines.length > 1 ? c.restaurant?.id : undefined),
       min_spice: a.hot ? 4 : undefined,
-      max_spice: a.mild ? (swap ? old.spice_level - 1 : 2) : undefined,
+      max_spice: t.includes('unspiced') ? 0 : a.mild ? (swap ? old.spice_level - 1 : 2) : undefined,
       per_restaurant: 25,
     }
     const { restaurants } = await call('search_restaurants', f)
     const choices = restaurants
       .flatMap((r) => r.matches.map((d) => ({ ...d, venue: r.name })))
       .filter((d) => !swap || d.id !== old.id)
+    const hour = (new Date().getUTCHours() + 5 + (new Date().getUTCMinutes() >= 30 ? 1 : 0)) % 24
+    const meal = hour < 11 ? /idli|upma|dosa/i : hour < 17 ? /rice|thali|dal/i : /paneer|paratha|biryani/i
     function score(d) {
       return (
+        (meal.test(d.name) && /surprise me|breakfast|lunch|dinner/.test(t) ? 0.45 : 0) +
         d.rating -
         d.eta_minutes / 100 -
         d.price / 1000 +
@@ -405,7 +454,7 @@ export async function chat(base, uid, token, message, send) {
               ' for ' +
               price(qty * options[0].price) +
               ' instead?',
-            { options },
+            { options, quantity: qty },
           )
         }
       }
@@ -420,7 +469,7 @@ export async function chat(base, uid, token, message, send) {
         'options',
         options.map((x) => x.name + ' · ' + price(x.price) + ' · ' + x.eta_minutes + ' min').join('\n') +
           '\nWhich would you like?',
-        { options },
+        { options, quantity: qty },
       )
     }
     const updated = await call('add_to_cart', {
@@ -430,6 +479,7 @@ export async function chat(base, uid, token, message, send) {
       revision: c.revision,
       replace_dish_id: swap ? old.id : undefined,
       max_price: limit,
+      veg_type: f.veg_type,
       min_spice: f.min_spice,
       max_spice: f.max_spice,
     })
