@@ -7,12 +7,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      - name: Check typeface assets
+        run: |
+          npm install --prefix "$RUNNER_TEMP/type" --ignore-scripts --no-audit @fontsource-variable/fraunces@5 @fontsource-variable/plus-jakarta-sans@5
+          cat "$RUNNER_TEMP/type/package-lock.json"
+          ls "$RUNNER_TEMP/type"/node_modules/@fontsource-variable/*/files/*-latin-wght-*.woff2
       - run: npm test
       - run: node test/eval.js

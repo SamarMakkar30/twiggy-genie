@@ -11,7 +11,7 @@ import {
   invalidate,
   centers,
   known,
-  normalize,
+  exclusions,
 } from './store.js'
 
 // Select public columns explicitly. Free text descriptions never cross this boundary.
@@ -50,7 +50,7 @@ function conflict(d, p, f = {}) {
     (f.jain && !dietOK(d, 'jain'))
   )
     return 'Diet restriction'
-  const avoid = [...p.allergens, ...(f.exclude_allergens || []).map(normalize)]
+  const avoid = [...p.allergens, ...exclusions(f.exclude_allergens)]
   for (const a of avoid) {
     if (!known.includes(a)) return 'Unverified allergen: ' + a
     if (d.allergens.includes(a) || (a === 'egg' && d.veg_type === 'egg')) return 'Allergen conflict: ' + a
@@ -66,7 +66,9 @@ function suitable(r, p, f) {
         !conflict(d, p, f) &&
         d.price <= cap &&
         d.prep_minutes + r.travel_minutes <= (f.max_eta_minutes ?? Infinity) &&
-        d.spice_level >= (f.min_spice ?? 1) &&
+        (!f.veg_type || d.veg_type === f.veg_type) &&
+        matches(d.name, f.dish_query) &&
+        d.spice_level >= (f.min_spice ?? 0) &&
         d.spice_level <= (f.max_spice ?? 5) &&
         d.rating >= (f.min_dish_rating ?? 0) &&
         (!f.dish_id || d.id === f.dish_id) &&
@@ -167,8 +169,9 @@ function modify(uid, f) {
         'Select an item in your cart to replace.',
       )
     }
-    if (!qty) run('DELETE FROM cart WHERE uid=? AND dish=?', uid, d.id)
-    else {
+    if (!qty) {
+      check(run('DELETE FROM cart WHERE uid=? AND dish=?', uid, d.id).changes, 'That dish is not in your cart.')
+    } else {
       allowed(d, p, f)
       const rest = cart(uid).restaurant
       check(

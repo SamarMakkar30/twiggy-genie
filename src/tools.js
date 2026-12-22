@@ -51,14 +51,16 @@ const cart = {
 const order = { ...cart, order_id: s, status: z.enum([...stages, 'CANCELLED']), created_at: s }
 const filters = {
   query: s.max(120).optional(),
+  dish_query: s.trim().min(1).max(120).optional(),
+  veg_type: z.enum(['veg', 'egg', 'nonveg']).optional(),
   diet: diets.optional(),
   veg: b.optional(),
   jain: b.optional(),
   exclude_allergens: allergies.optional(),
   max_price: positive.optional(),
   max_total: positive.optional(),
-  min_spice: positive.max(5).optional(),
-  max_spice: positive.max(5).optional(),
+  min_spice: n.int().min(0).max(5).optional(),
+  max_spice: n.int().min(0).max(5).optional(),
   max_eta_minutes: positive.optional(),
   min_dish_rating: n.min(0).max(5).optional(),
 }
@@ -68,7 +70,7 @@ function spec(description, input, output) {
 }
 export const tools = {
   search_restaurants: spec(
-    'Search the delivery city. Safe and open by default. ETA is in minutes and prices are INR. Matches include dish IDs.',
+    'Search the delivery city. Safe and open by default. ETA is in minutes and prices are INR. Matches include dish IDs. Use dish_query for dish names only and query for venue, cuisine or dish. Spice is 0–5.',
     {
       ...filters,
       city: s.optional(),
