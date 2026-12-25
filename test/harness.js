@@ -4,7 +4,11 @@ process.env.GENIE_LLM = 'local'
 const { server } = await import('../src/server.js')
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
-export const base = 'http://127.0.0.1:' + server.address().port
+// Only the explicit eval command can target the published simulator.
+const live = process.argv[1]?.replaceAll('\\', '/').endsWith('/test/eval.js') && process.argv.includes('--live')
+export const base = live
+  ? 'https://twiggy-genie-gjn3.onrender.com'
+  : 'http://127.0.0.1:' + server.address().port
 export function close() {
   server.close()
   server.closeAllConnections()

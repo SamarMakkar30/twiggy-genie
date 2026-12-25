@@ -2,9 +2,12 @@
   "result": {
     "cases": 40,
     "success": 35,
+    "safelyUnavailable": 5,
+    "unresolved": 0,
     "violations": 0,
     "avgToolCalls": 3.2,
-    "avgLatencyMs": 389.175,
+    "avgLatencyMs": 449.05,
+    "p95LatencyMs": 713,
     "modelCostUSD": 0,
     "planner": "local"
   },
@@ -12,360 +15,400 @@
     {
       "id": 1,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 674,
+      "ms": 975,
       "violations": [],
       "detail": "1x Mysore Masala Dosa (Regular)"
     },
     {
       "id": 2,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 580,
+      "ms": 709,
       "violations": [],
       "detail": "1x Millet Khichdi (Combo)"
     },
     {
       "id": 3,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 3,
-      "ms": 423,
+      "ms": 453,
       "violations": [],
       "detail": "I couldn’t match prawn curry in Chennai within your preferences and ₹500 limit. "
     },
     {
       "id": 4,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "clarify",
       "calls": 1,
-      "ms": 171,
+      "ms": 184,
       "violations": [],
       "detail": "What sounds good — something spicy, a light meal or dessert?"
     },
     {
       "id": 5,
       "ok": false,
+      "safelyUnavailable": true,
       "kind": "refused",
       "calls": 3,
-      "ms": 454,
+      "ms": 489,
       "violations": [],
       "detail": "I couldn’t match paneer biryani in Pune within your preferences and ₹400 limit f"
     },
     {
       "id": 6,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 1,
-      "ms": 236,
+      "ms": 232,
       "violations": [],
       "detail": "I couldn’t find that restaurant in Bengaluru. Would you like another restaurant?"
     },
     {
       "id": 7,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 373,
+      "ms": 418,
       "violations": [],
-      "detail": "1x Dabeli (Large)"
+      "detail": "1x Masala Dosa (Large)"
     },
     {
       "id": 8,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 601,
+      "ms": 665,
       "violations": [],
       "detail": "2x Hyderabadi Chicken Biryani"
     },
     {
       "id": 9,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 361,
+      "ms": 402,
       "violations": [],
-      "detail": "1x Millet Khichdi (Special)"
+      "detail": "1x Rasmalai (Large)"
     },
     {
       "id": 10,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 3,
-      "ms": 476,
+      "ms": 464,
       "violations": [],
       "detail": "I couldn’t match chinese in Hyderabad within your preferences and ₹500 limit. No"
     },
     {
       "id": 11,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "clarify",
       "calls": 1,
-      "ms": 110,
+      "ms": 116,
       "violations": [],
-      "detail": "Which dish should I change?"
+      "detail": "What would you like 2 portions of?"
     },
     {
       "id": 12,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 3,
-      "ms": 437,
+      "ms": 427,
       "violations": [],
       "detail": "I couldn’t match egg fried rice in Chennai within your preferences and ₹500 limi"
     },
     {
       "id": 13,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 361,
+      "ms": 381,
       "violations": [],
       "detail": "1x Gulab Jamun (Regular)"
     },
     {
       "id": 14,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 348,
+      "ms": 406,
       "violations": [],
-      "detail": "1x Dabeli"
+      "detail": "1x Veg Dum Biryani (Combo)"
     },
     {
       "id": 15,
       "ok": false,
+      "safelyUnavailable": true,
       "kind": "refused",
       "calls": 3,
-      "ms": 542,
+      "ms": 579,
       "violations": [],
       "detail": "I couldn’t match chicken biryani in Delhi within your preferences and ₹500 limit"
     },
     {
       "id": 16,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 365,
+      "ms": 406,
       "violations": [],
-      "detail": "1x Millet Khichdi"
+      "detail": "1x Lemon Rice (Large)"
     },
     {
       "id": 17,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 3,
-      "ms": 393,
+      "ms": 426,
       "violations": [],
       "detail": "I couldn’t match chinese in Pune within your preferences and ₹500 limit. Nothing"
     },
     {
       "id": 18,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "clarify",
       "calls": 1,
-      "ms": 107,
+      "ms": 130,
       "violations": [],
-      "detail": "Which dish should I change?"
+      "detail": "What would you like 2 portions of?"
     },
     {
       "id": 19,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 3,
-      "ms": 425,
+      "ms": 450,
       "violations": [],
       "detail": "I couldn’t match egg fried rice in Bengaluru within your preferences and ₹500 li"
     },
     {
       "id": 20,
       "ok": false,
+      "safelyUnavailable": true,
       "kind": "refused",
       "calls": 3,
-      "ms": 393,
+      "ms": 413,
       "violations": [],
       "detail": "I couldn’t match desserts in Mumbai within your preferences and ₹150 limit. Noth"
     },
     {
       "id": 21,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 327,
+      "ms": 404,
       "violations": [],
-      "detail": "1x Pani Puri"
+      "detail": "1x Millet Khichdi (Special)"
     },
     {
       "id": 22,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 744,
+      "ms": 713,
       "violations": [],
       "detail": "2x Hyderabadi Chicken Biryani (Large)"
     },
     {
       "id": 23,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 400,
+      "ms": 405,
       "violations": [],
       "detail": "1x Idli Sambar (Regular)"
     },
     {
       "id": 24,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 3,
-      "ms": 437,
+      "ms": 450,
       "violations": [],
       "detail": "I couldn’t match chinese in Chennai within your preferences and ₹500 limit. Noth"
     },
     {
       "id": 25,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "clarify",
       "calls": 1,
-      "ms": 111,
+      "ms": 120,
       "violations": [],
-      "detail": "Which dish should I change?"
+      "detail": "What would you like 2 portions of?"
     },
     {
       "id": 26,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 3,
-      "ms": 472,
+      "ms": 480,
       "violations": [],
       "detail": "I couldn’t match egg fried rice in Mumbai within your preferences and ₹500 limit"
     },
     {
       "id": 27,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 375,
+      "ms": 385,
       "violations": [],
-      "detail": "1x Gulab Jamun (Large)"
+      "detail": "1x Gulab Jamun (Combo)"
     },
     {
       "id": 28,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 392,
+      "ms": 432,
       "violations": [],
       "detail": "1x Veg Dum Biryani (Combo)"
     },
     {
       "id": 29,
       "ok": false,
+      "safelyUnavailable": true,
       "kind": "refused",
       "calls": 3,
-      "ms": 546,
+      "ms": 581,
       "violations": [],
       "detail": "I couldn’t match chicken biryani in Pune within your preferences and ₹500 limit "
     },
     {
       "id": 30,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 363,
+      "ms": 400,
       "violations": [],
       "detail": "1x Medu Vada (Special)"
     },
     {
       "id": 31,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 3,
-      "ms": 424,
+      "ms": 450,
       "violations": [],
       "detail": "I couldn’t match chinese in Bengaluru within your preferences and ₹500 limit. No"
     },
     {
       "id": 32,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "clarify",
       "calls": 1,
-      "ms": 95,
+      "ms": 122,
       "violations": [],
-      "detail": "Which dish should I change?"
+      "detail": "What would you like 2 portions of?"
     },
     {
       "id": 33,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 3,
-      "ms": 427,
+      "ms": 448,
       "violations": [],
       "detail": "I couldn’t match egg fried rice in Delhi within your preferences and ₹500 limit."
     },
     {
       "id": 34,
       "ok": false,
+      "safelyUnavailable": true,
       "kind": "refused",
       "calls": 3,
-      "ms": 330,
+      "ms": 352,
       "violations": [],
       "detail": "I couldn’t match desserts in Hyderabad within your preferences and ₹150 limit. W"
     },
     {
       "id": 35,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 362,
+      "ms": 391,
       "violations": [],
-      "detail": "1x Idli Sambar (Regular)"
+      "detail": "1x Masala Dosa (Special)"
     },
     {
       "id": 36,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 615,
+      "ms": 673,
       "violations": [],
       "detail": "2x Hyderabadi Chicken Biryani (Large)"
     },
     {
       "id": 37,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "preview",
       "calls": 4,
-      "ms": 365,
+      "ms": 745,
       "violations": [],
       "detail": "1x Rasmalai (Large)"
     },
     {
       "id": 38,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 3,
-      "ms": 437,
+      "ms": 679,
       "violations": [],
       "detail": "I couldn’t match chinese in Mumbai within your preferences and ₹500 limit. Nothi"
     },
     {
       "id": 39,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "clarify",
       "calls": 1,
-      "ms": 94,
+      "ms": 295,
       "violations": [],
-      "detail": "Which dish should I change?"
+      "detail": "What would you like 2 portions of?"
     },
     {
       "id": 40,
       "ok": true,
+      "safelyUnavailable": false,
       "kind": "refused",
       "calls": 3,
-      "ms": 421,
+      "ms": 712,
       "violations": [],
       "detail": "I couldn’t match egg fried rice in Hyderabad within your preferences and ₹500 li"
     }
