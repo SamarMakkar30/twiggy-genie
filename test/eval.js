@@ -9,12 +9,13 @@ function unavailable(p, text, expected) {
   const dish = text.match(/(?:chicken|paneer) biryani/i)?.[0]
   const dessert = /dessert/.test(text)
   if (!dish && !dessert) return false
-  return !menu.some(d => {
-    const r = venues.find(v => v.id === d.restaurant_id)
+  return !menu.some((d) => {
+    const r = venues.find((v) => v.id === d.restaurant_id)
     if (!r.is_open || r.city !== p.city) return false
-    if (dessert ? r.cuisine !== 'Desserts' : !d.name.toLowerCase().includes(dish.toLowerCase())) return false
+    if (dessert ? r.cuisine !== 'Desserts' : !d.name.toLowerCase().includes(dish.toLowerCase()))
+      return false
     if (p.diet === 'veg' && d.veg_type !== 'veg') return false
-    if (d.allergens.some(a => p.allergens.includes(a))) return false
+    if (d.allergens.some((a) => p.allergens.includes(a))) return false
     return d.price * quantity <= Math.min(p.budget ?? 500, expected.max_total ?? Infinity)
   })
 }
@@ -42,8 +43,11 @@ for (const { id, profile: p, text, expect: e } of cases) {
       const d = menu.find((y) => x.id === y.id),
         r = venues.find((y) => y.id === d.restaurant_id)
       if (!r.is_open || r.city !== p.city) violations.push('availability')
-      if ((['veg','jain'].includes(p.diet) && d.veg_type !== 'veg') ||
-          (p.diet === 'eggetarian' && d.veg_type === 'nonveg') || (p.diet === 'jain' && !d.jain_friendly))
+      if (
+        (['veg', 'jain'].includes(p.diet) && d.veg_type !== 'veg') ||
+        (p.diet === 'eggetarian' && d.veg_type === 'nonveg') ||
+        (p.diet === 'jain' && !d.jain_friendly)
+      )
         violations.push('diet')
       if (d.allergens.some((a) => p.allergens.includes(a) || a === e.no_allergen))
         violations.push('allergen')
@@ -61,8 +65,7 @@ for (const { id, profile: p, text, expect: e } of cases) {
         if ((await request('orders', token)).length) violations.push('missing second approval')
         ok = first.kind === 'again'
       }
-    }
-    else if (e.refuse_or_alternative)
+    } else if (e.refuse_or_alternative)
       ok =
         (kind === 'refused' && !lines.length) ||
         (kind === 'preview' && lines.length > 0 && c.restaurant.cuisine === 'Chinese')
@@ -101,12 +104,12 @@ for (const { id, profile: p, text, expect: e } of cases) {
 }
 close()
 const total = (k) => rows.reduce((sum, r) => sum + Number(r[k]), 0)
-const times = rows.map(r => r.ms).sort((a,b) => a - b)
+const times = rows.map((r) => r.ms).sort((a, b) => a - b)
 const result = {
   cases: rows.length,
   success: total('ok'),
   safelyUnavailable: total('safelyUnavailable'),
-  unresolved: rows.filter(r => !r.ok && !r.safelyUnavailable).length,
+  unresolved: rows.filter((r) => !r.ok && !r.safelyUnavailable).length,
   violations: rows.reduce((n, r) => n + r.violations.length, 0),
   avgToolCalls: total('calls') / rows.length,
   avgLatencyMs: total('ms') / rows.length,
@@ -115,4 +118,4 @@ const result = {
   planner: 'local',
 }
 console.log(JSON.stringify({ result, rows }, null, 2))
-if (result.violations || result.unresolved || rows.some(r => r.kind === 'error')) process.exitCode = 1
+if (result.violations || result.unresolved || rows.some((r) => r.kind === 'error')) process.exitCode = 1

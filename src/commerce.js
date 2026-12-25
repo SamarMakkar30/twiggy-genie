@@ -50,7 +50,7 @@ function conflict(d, p, f = {}) {
     (f.jain && !dietOK(d, 'jain'))
   )
     return 'Diet restriction'
-  const avoid = [...p.allergens, ...exclusions(f.exclude_allergens)]
+  const avoid = [...p.allergens, ...exclusions(f.exclude_allergens || [])]
   for (const a of avoid) {
     if (!known.includes(a)) return 'Unverified allergen: ' + a
     if (d.allergens.includes(a) || (a === 'egg' && d.veg_type === 'egg')) return 'Allergen conflict: ' + a
@@ -66,12 +66,12 @@ function suitable(r, p, f) {
         !conflict(d, p, f) &&
         d.price <= cap &&
         d.prep_minutes + r.travel_minutes <= (f.max_eta_minutes ?? Infinity) &&
-        (!f.veg_type || d.veg_type === f.veg_type) &&
-        matches(d.name, f.dish_query) &&
         d.spice_level >= (f.min_spice ?? 0) &&
         d.spice_level <= (f.max_spice ?? 5) &&
         d.rating >= (f.min_dish_rating ?? 0) &&
         (!f.dish_id || d.id === f.dish_id) &&
+        matches(d.name, f.dish_query) &&
+        (!f.veg_type || d.veg_type === f.veg_type) &&
         (matches(d.name, f.query) || matches(r.name, f.query) || matches(r.cuisine, f.query)),
     )
     .map((d) => ({ ...d, eta_minutes: d.prep_minutes + r.travel_minutes }))
@@ -158,6 +158,10 @@ function modify(uid, f) {
   const p = user(uid)
   check(f.revision == null || f.revision === p.revision, 'Cart changed. Review it again.', 409)
   const qty = f.quantity ?? 1
+  check(
+    !(f.clear && (f.dish_id || f.replace_dish_id || f.quantity != null)),
+    'Clear the cart or edit a dish in separate calls.',
+  )
   if (f.clear) run('DELETE FROM cart WHERE uid=?', uid)
   else {
     const d = items.get(f.dish_id)
@@ -169,9 +173,12 @@ function modify(uid, f) {
         'Select an item in your cart to replace.',
       )
     }
-    if (!qty) {
-      check(run('DELETE FROM cart WHERE uid=? AND dish=?', uid, d.id).changes, 'That dish is not in your cart.')
-    } else {
+    if (!qty)
+      check(
+        run('DELETE FROM cart WHERE uid=? AND dish=?', uid, d.id).changes,
+        'That dish is not in your cart.',
+      )
+    else {
       allowed(d, p, f)
       const rest = cart(uid).restaurant
       check(

@@ -160,7 +160,8 @@ function renderCart(c) {
 const dietNames = { veg: 'Vegetarian', nonveg: 'Non-vegetarian', jain: 'Jain', eggetarian: 'Eggetarian' }
 function renderProfile() {
   $('city').textContent = me.city
-  $('greeting').textContent = 'I’ll find a meal in ' + me.city + ' that fits your ' + money(me.budget) + ' budget.'
+  $('greeting').textContent =
+    'I’ll find a meal in ' + me.city + ' that fits your ' + money(me.budget) + ' budget.'
   $('login').textContent = me.email ? 'Sign out' : 'Sign in'
   for (const [id, key, value] of [
     ['diet', 'leaf', dietNames[me.diet]],
@@ -252,8 +253,13 @@ async function start(newToken) {
   ready(true)
 }
 function ready(enabled) {
-  document.querySelectorAll('header button, .toolbar button, .send, .quick button, .ideas button, aside button:not(#closeCart), .status button')
-    .forEach(b => { b.disabled = !enabled })
+  document
+    .querySelectorAll(
+      'header button, .toolbar button, .send, .quick button, .ideas button, aside button:not(#closeCart), .status button',
+    )
+    .forEach((b) => {
+      b.disabled = !enabled
+    })
   $('composer').setAttribute('aria-busy', String(!enabled))
 }
 async function ask(message, display = message) {
@@ -318,7 +324,10 @@ async function ask(message, display = message) {
       row('Total', money(c.total))
       const address = document.createElement('p')
       address.textContent = 'Deliver to ' + c.address
-      reply.append(address, c.total > 2000 ? 'Over ₹2,000. I’ll ask twice. Place this order?' : 'Place this order?')
+      reply.append(
+        address,
+        c.total > 2000 ? 'Over ₹2,000. I’ll ask twice. Place this order?' : 'Place this order?',
+      )
     }
     if (['preview', 'again'].includes(result.kind)) {
       button(
@@ -329,7 +338,7 @@ async function ask(message, display = message) {
       )
       button(actions, 'No thanks', () => ask('no'))
     }
-    result.options?.forEach(d => {
+    result.options?.forEach((d) => {
       const qty = result.quantity || 1
       const label = (qty > 1 ? qty + ' × ' : '') + d.name
       button(actions, label + ' · ' + money(d.price * qty), () => ask('Add ' + qty + ' ' + d.id, label))
@@ -351,7 +360,9 @@ async function ask(message, display = message) {
   } finally {
     busy = false
     ready(true)
-    actions.querySelectorAll('button').forEach(b => { b.disabled = false })
+    actions.querySelectorAll('button').forEach((b) => {
+      b.disabled = false
+    })
     bottom()
   }
 }
@@ -494,8 +505,10 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button')
   if (b?.dataset.ask) ask(b.dataset.ask)
   if (b?.dataset.edit)
-    ask(+b.dataset.n ? 'Make it ' + b.dataset.n + ' ' + b.dataset.edit : 'Remove ' + b.dataset.edit,
-      b.getAttribute('aria-label') + (+b.dataset.n ? ' to ' + b.dataset.n : ' to zero'))
+    ask(
+      +b.dataset.n ? 'Make it ' + b.dataset.n + ' ' + b.dataset.edit : 'Remove ' + b.dataset.edit,
+      b.getAttribute('aria-label') + (+b.dataset.n ? ' to ' + b.dataset.n : ' to zero'),
+    )
 })
 $('profile').onclick = $('location').onclick = $('edit').onclick = edit
 const drawer = document.querySelector('aside')
@@ -509,7 +522,7 @@ function toggleCart(open) {
 }
 $('bag').onclick = () => toggleCart(true)
 $('closeCart').onclick = () => toggleCart(false)
-document.addEventListener('keydown', e => {
+document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('modal').open) toggleCart(false)
 })
 matchMedia('(max-width:900px)').addEventListener('change', () => toggleCart(false))
@@ -551,7 +564,10 @@ $('mic').onclick = () => {
   }
 }
 function menuList(title, caption, rows, choose, back) {
-  modal(escape(title), '<p></p><input type="search" aria-label="Filter menu" placeholder="Search this list"><div class="menu"></div>')
+  modal(
+    escape(title),
+    '<p></p><input type="search" aria-label="Filter menu" placeholder="Search this list"><div class="menu"></div>',
+  )
   const root = $('body')
   root.querySelector('p').textContent = caption
   const input = root.querySelector('input')
@@ -577,7 +593,10 @@ function menuList(title, caption, rows, choose, back) {
       item.onclick = () => choose(row)
       list.append(item)
     }
-    if (!list.childElementCount) list.textContent = q ? 'No matches. Try a shorter search.' : 'No matches within your current preferences.'
+    if (!list.childElementCount)
+      list.textContent = q
+        ? 'No matches. Try a shorter search.'
+        : 'No matches within your current preferences.'
   }
   input.oninput = filter
   filter()
@@ -586,25 +605,53 @@ $('browse').onclick = async () => {
   if (!me || busy) return
   const session = token
   try {
-    const { restaurants } = await json('tools/search_restaurants', { per_restaurant: 1, restaurant_id: cart.restaurant?.id })
+    const { restaurants } = await json('tools/search_restaurants', {
+      per_restaurant: 1,
+      restaurant_id: cart.restaurant?.id,
+    })
     if (session !== token || busy) return
-    const show = () => menuList('Browse menus', me.city + ' · ' + dietNames[me.diet] + ' · Up to ' + money(me.budget),
-      restaurants.map(r => ({
-        id: r.id, name: r.name, right: '★ ' + r.rating,
-        details: r.cuisine + ' · From ' + money(r.min_price) + ' · ' + r.eta_minutes + ' min+',
-      })), async r => {
-        try {
-          const { dishes } = await json('tools/get_menu', { restaurant_id: r.id })
-          if (!$('modal').open || session !== token || !$('body').querySelector('.menu')) return
-          menuList(r.name, 'Choose a dish to review it in your cart.', dishes.map(d => ({
-            id: d.id, name: d.name, right: '+ ' + money(d.price),
-            details: d.veg_type + ' · ' + d.eta_minutes + ' min · Spice ' + d.spice_level + '/5' +
-              (d.allergens.length ? ' · Contains ' + d.allergens.join(', ').replaceAll('_', ' ') : ''),
-          })), d => ask('Add 1 ' + d.id, 'Add ' + d.name), show)
-        } catch (e) { notify(e.message) }
-      })
+    const show = () =>
+      menuList(
+        'Browse menus',
+        me.city + ' · ' + dietNames[me.diet] + ' · Up to ' + money(me.budget),
+        restaurants.map((r) => ({
+          id: r.id,
+          name: r.name,
+          right: '★ ' + r.rating,
+          details: r.cuisine + ' · From ' + money(r.min_price) + ' · ' + r.eta_minutes + ' min+',
+        })),
+        async (r) => {
+          try {
+            const { dishes } = await json('tools/get_menu', { restaurant_id: r.id })
+            if (!$('modal').open || session !== token || !$('body').querySelector('.menu')) return
+            menuList(
+              r.name,
+              'Choose a dish to review it in your cart.',
+              dishes.map((d) => ({
+                id: d.id,
+                name: d.name,
+                right: '+ ' + money(d.price),
+                details:
+                  d.veg_type +
+                  ' · ' +
+                  d.eta_minutes +
+                  ' min · Spice ' +
+                  d.spice_level +
+                  '/5' +
+                  (d.allergens.length ? ' · Contains ' + d.allergens.join(', ').replaceAll('_', ' ') : ''),
+              })),
+              (d) => ask('Add 1 ' + d.id, 'Add ' + d.name),
+              show,
+            )
+          } catch (e) {
+            notify(e.message)
+          }
+        },
+      )
     show()
-  } catch (e) { notify(e.message) }
+  } catch (e) {
+    notify(e.message)
+  }
 }
 ready(false)
-start(token).catch(e => notify(e.message))
+start(token).catch((e) => notify(e.message))

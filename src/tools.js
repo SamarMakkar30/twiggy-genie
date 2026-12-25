@@ -51,7 +51,7 @@ const cart = {
 const order = { ...cart, order_id: s, status: z.enum([...stages, 'CANCELLED']), created_at: s }
 const filters = {
   query: s.max(120).optional(),
-  dish_query: s.trim().min(1).max(120).optional(),
+  dish_query: s.max(120).optional().describe('Match dish names only, independent of the restaurant name.'),
   veg_type: z.enum(['veg', 'egg', 'nonveg']).optional(),
   diet: diets.optional(),
   veg: b.optional(),
@@ -70,7 +70,7 @@ function spec(description, input, output) {
 }
 export const tools = {
   search_restaurants: spec(
-    'Search the delivery city. Safe and open by default. ETA is in minutes and prices are INR. Matches include dish IDs. Use dish_query for dish names only and query for venue, cuisine or dish. Spice is 0–5.',
+    'Search the delivery city. Safe and open by default. ETA is in minutes and prices are INR. Matches include dish IDs.',
     {
       ...filters,
       city: s.optional(),

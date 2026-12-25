@@ -24,18 +24,18 @@ export const diets = z.enum(['veg', 'nonveg', 'eggetarian', 'jain'])
 export const known = ['peanut', 'tree_nut', 'dairy', 'soy', 'gluten', 'shellfish', 'egg']
 export const aliases = {
   peanuts: 'peanut',
+  groundnut: 'peanut',
   groundnuts: 'peanut',
-  prawns: 'shellfish',
-  shrimp: 'shellfish',
-  crab: 'shellfish',
   cashews: 'tree_nut',
   almonds: 'tree_nut',
-  walnut: 'tree_nut',
   walnuts: 'tree_nut',
-  pistachio: 'tree_nut',
-  pistachios: 'tree_nut',
-  nut: 'tree_nut',
-  groundnut: 'peanut',
+  walnut: 'tree_nut',
+  shrimp: 'shellfish',
+  prawns: 'shellfish',
+  crab: 'shellfish',
+  curd: 'dairy',
+  paneer: 'dairy',
+  lactose: 'dairy',
   nuts: 'tree_nut',
   tree_nuts: 'tree_nut',
   milk: 'dairy',
@@ -50,8 +50,12 @@ export function normalize(s) {
   const key = s.toLowerCase().trim().replace(/[ -]/g, '_')
   return Object.hasOwn(aliases, key) ? aliases[key] : key
 }
-export function exclusions(list = []) {
-  return [...new Set(list.flatMap((a) => /^nuts?$/i.test(a.trim()) ? ['peanut', 'tree_nut'] : [normalize(a)]))]
+export function exclusions(values) {
+  return [
+    ...new Set(
+      values.flatMap((a) => (/^nuts?$/i.test(a.trim()) ? ['peanut', 'tree_nut'] : [normalize(a)])),
+    ),
+  ]
 }
 export const allergies = z.array(z.string().trim().min(1).max(40)).max(24)
 export const profileSchema = z.strictObject({
@@ -67,6 +71,7 @@ export function profile(input) {
   const p = profileSchema.parse(input)
   check((p.lat == null) === (p.lng == null), 'Supply both coordinates.')
   p.allergens = exclusions(p.allergens)
+  check(!/[\r\n]/.test(p.address || ''), 'Enter a single-line delivery address.')
   p.address ??= p.city + ' city centre'
   return p
 }

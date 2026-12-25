@@ -5,22 +5,22 @@ import { mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
-const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL})
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL })
 const page = await browser.newPage({ viewport: { width: 1366, height: 768 } })
 page.setDefaultTimeout(7000)
 const errors = []
-page.on('pageerror', e => errors.push(e.message))
-page.on('response', r => {
+page.on('pageerror', (e) => errors.push(e.message))
+page.on('response', (r) => {
   if (r.status() >= 400 && !r.url().endsWith('/api/login')) errors.push(r.url() + ' ' + r.status())
 })
-const el = selector => page.locator(selector)
-const click = selector => el(selector).last().click()
-const btn = name => page.getByRole('button', { name, exact: true }).last().click()
-const shown = selector => el(selector).last().waitFor({state:'visible'})
+const el = (selector) => page.locator(selector)
+const click = (selector) => el(selector).last().click()
+const btn = (name) => page.getByRole('button', { name, exact: true }).last().click()
+const shown = (selector) => el(selector).last().waitFor({ state: 'visible' })
 const ready = () => shown('#composer[aria-busy=false]')
-const shot = name => page.screenshot({path:'screenshots/' + name + '.png', fullPage:true})
-const check = title => console.log('UI check passed — ' + title)
-const cartCount = async n => assert.equal(await el('#count').innerText(), String(n))
+const shot = (name) => page.screenshot({ path: 'screenshots/' + name + '.png', fullPage: true })
+const check = (title) => console.log('UI check passed — ' + title)
+const cartCount = async (n) => assert.equal(await el('#count').innerText(), String(n))
 async function turn(action) {
   const count = await el('.answer').count()
   await action()
@@ -32,7 +32,7 @@ async function turn(action) {
 }
 async function type(message, enter = false) {
   await el('#message').fill(message)
-  return turn(() => enter ? el('#message').press('Enter') : btn('Send'))
+  return turn(() => (enter ? el('#message').press('Enter') : btn('Send')))
 }
 async function newChat() {
   await click('#new')
@@ -45,13 +45,19 @@ async function save(city, diet, allergens, limit) {
   await el('[name=allergens]').fill(allergens)
   await el('[name=budget]').fill(String(limit))
   await btn('Save preferences')
-  await el('dialog').waitFor({state:'hidden'})
+  await el('dialog').waitFor({ state: 'hidden' })
   assert.equal(await el('#city').innerText(), city)
 }
 async function fits() {
-  const overflow = await page.evaluate(() => [...document.querySelectorAll('body,header,main,footer,#intro,.workspace,.toolbar,aside,#messages,.ideas,dialog,.quick')]
-    .filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 2)
-    .map(el=>[el.id || el.className || el.tagName, el.scrollWidth, el.clientWidth]))
+  const overflow = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll(
+        'body,header,main,footer,#intro,.workspace,.toolbar,aside,#messages,.ideas,dialog,.quick',
+      ),
+    ]
+      .filter((el) => el.clientWidth && el.scrollWidth > el.clientWidth + 2)
+      .map((el) => [el.id || el.className || el.tagName, el.scrollWidth, el.clientWidth]),
+  )
   assert.deepEqual(overflow, [])
 }
 
@@ -60,7 +66,11 @@ try {
   await page.goto(base)
   await ready()
   await page.evaluate(() => document.fonts.ready)
-  assert.ok(await page.evaluate(() => document.fonts.check('15px Jakarta') && document.fonts.check('italic 36px Fraunces')))
+  assert.ok(
+    await page.evaluate(
+      () => document.fonts.check('15px Jakarta') && document.fonts.check('italic 36px Fraunces'),
+    ),
+  )
   await fits()
   await shot('desktop')
   await btn('Sign in')
@@ -68,7 +78,7 @@ try {
   await btn('Already registered? Sign in')
   await btn('Create account')
   const password = randomUUID()
-  const credentials = async pw => {
+  const credentials = async (pw) => {
     await el('[name=email]').fill('qa@example.test')
     await el('[name=password]').fill(pw)
     await click('#account button')
@@ -88,10 +98,10 @@ try {
   check('registration, wrong password, logout, login, empty history')
   await click('#location')
   await click('#settings summary')
-  await save('Mumbai','jain','peanuts, milk',750)
+  await save('Mumbai', 'jain', 'peanuts, milk', 750)
   assert.match(await el('#allergens').innerText(), /peanut, dairy/)
   await btn('Edit preferences')
-  await save('Bengaluru','veg','',3000)
+  await save('Bengaluru', 'veg', '', 3000)
   await btn('Profile and preferences')
   assert.equal(await el('[name=budget]').inputValue(), '3000')
   await page.keyboard.press('Escape')
@@ -121,7 +131,14 @@ try {
   await turn(() => click('[aria-label^=Decrease]'))
   await cartCount(0)
   check('menu filter, back, dish selection, tool trace, +/−, review, decline, remove')
-  for (const name of ['Something spicy','Light & healthy','Sweet treats','Under ₹200','Within 25 min','Surprise me']) {
+  for (const name of [
+    'Something spicy',
+    'Light & healthy',
+    'Sweet treats',
+    'Under ₹200',
+    'Within 25 min',
+    'Surprise me',
+  ]) {
     await newChat()
     await turn(() => btn(name))
     if (name.startsWith('Under') || name.startsWith('Within')) {
@@ -171,7 +188,7 @@ try {
       await btn('Close cart')
       await btn('View cart')
       await page.keyboard.press('Escape')
-      await el('aside').waitFor({state:'hidden'})
+      await el('aside').waitFor({ state: 'hidden' })
     }
     check('viewport ' + width)
   }

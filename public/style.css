@@ -32,7 +32,8 @@ body {
   margin: 0;
   color: var(--ink);
   font:
-    15px/1.55 TwiggyRupee, Jakarta,
+    15px/1.55 TwiggyRupee,
+    Jakarta,
     'Segoe UI',
     Arial,
     sans-serif;
@@ -194,7 +195,8 @@ main {
   border-radius: 30px;
   background: white;
 }
-#new, #browse {
+#new,
+#browse {
   padding: 8px 15px;
 }
 #new:hover,
@@ -887,25 +889,65 @@ dialog .primary {
   font-size: 14px;
   margin-bottom: 10px;
 }
-summary { cursor: pointer }
-dialog input, dialog select { font-size: 16px }
-#notice { max-width: 90vw; width: max-content; pointer-events: none }
+summary {
+  cursor: pointer;
+}
+dialog input,
+dialog select {
+  font-size: 16px;
+}
+#notice {
+  max-width: 90vw;
+  width: max-content;
+  pointer-events: none;
+}
 @media (max-width: 700px) {
-  dialog { padding: 22px }
-  #new, #browse { padding: 8px 11px }
-  .toolbar { gap: 6px }
-  .receipt { padding: 14px }
-  .quick { justify-content: space-between }
+  dialog {
+    padding: 22px;
+  }
+  #new,
+  #browse {
+    padding: 8px 11px;
+  }
+  .toolbar {
+    gap: 6px;
+  }
+  .receipt {
+    padding: 14px;
+  }
+  .quick {
+    justify-content: space-between;
+  }
 }
 @media (max-width: 389px) {
-  header { padding: 0 6px }
-  .brand svg, #location i { display: none }
-  .quick button { padding: 7px 4px; font-size: 11px }
-  .ideas span { font-size: 12px }
-  .ideas svg { height: 55px }
-  #intro, #messages, footer { width: 94% }
-  .toolbar { padding: 10px 10px 0 }
-  #profile { width: 27px }
+  header {
+    padding: 0 6px;
+  }
+  .brand svg,
+  #location i {
+    display: none;
+  }
+  .quick button {
+    padding: 7px 4px;
+    font-size: 11px;
+  }
+  .ideas span {
+    font-size: 12px;
+  }
+  .ideas svg {
+    height: 55px;
+  }
+  #intro,
+  #messages,
+  footer {
+    width: 94%;
+  }
+  .toolbar {
+    padding: 10px 10px 0;
+  }
+  #profile {
+    width: 27px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   * {

@@ -14,8 +14,8 @@ const assets = {
   '/style.css': 'style.css',
   '/art.svg': 'art.svg',
   '/rupee.ttf': 'rupee.ttf',
-  '/jakarta.woff2': '../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2',
-  '/fraunces.woff2': '../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2',
+  '/jakarta.woff2': 'jakarta.woff2',
+  '/fraunces.woff2': 'fraunces.woff2',
 }
 const mime = {
   js: 'text/javascript',
@@ -167,12 +167,14 @@ async function handle(req, res) {
     }
     if (path.startsWith('/api/tools/')) return json(invoke(uid, path.slice(11), body))
     if (path === '/api/chat') {
-      const message = z.string().trim().min(1).max(800).parse(body.message)
+      const { message, review } = z
+        .object({ message: z.string().trim().min(1).max(800), review: z.string().max(100).nullish() })
+        .parse(body)
       if (process.env.GENIE_LLM === 'gemini') rate(req, path)
       const send = stream(res)
       try {
         const base = 'http://127.0.0.1:' + req.socket.localPort
-        const result = await chat(base, uid, token, message, send, body.review)
+        const result = await chat(base, uid, token, message, send, review)
         for (const piece of result.text.match(/[\s\S]{1,12}/g)) {
           send('delta', piece)
           if (process.env.FAST_STREAM !== '1') await wait(18)
